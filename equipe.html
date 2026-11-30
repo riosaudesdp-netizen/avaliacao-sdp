@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Equipe de avaliação — Maturidade do Gestor SDP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --papel:#f3f6f5; --folha:#ffffff; --tinta:#14262f; --suave:#56676d; --linha:#d5dfde;
+  --petroleo:#0e5a6b; --petroleo-claro:#e3eef0; --verde:#2f8f6b; --ambar:#c98a1b; --erro:#b3412e;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{--papel:#0f1a1e;--folha:#16252b;--tinta:#e7eff0;--suave:#9fb2b6;--linha:#2b3e45;--petroleo:#5fb3c4;--petroleo-claro:#1c3640;--verde:#5cc39a;--ambar:#e4ad4a;--erro:#ff8d78;color-scheme:dark}
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:16px;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--petroleo);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.1rem}
+.topo{background:var(--petroleo);color:#fff;padding:1.6rem 0}
+@media (prefers-color-scheme: dark){.topo{background:#0b3a45}}
+.topo p{margin:0;opacity:.85;font-size:.92rem}
+.topo h1{margin:.2rem 0 0;font-weight:800;font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.01em}
+main{padding:1.6rem 0 4rem}
+h2{font-size:1.15rem;font-weight:800;margin:0 0 .4rem}
+p{margin:.3rem 0 0}
+.lead{color:var(--suave)}
+.folha{background:var(--folha);border:1px solid var(--linha);border-radius:14px;padding:1.3rem;margin-bottom:1.2rem}
+.grade{display:grid;gap:1.2rem;grid-template-columns:1fr}
+@media (min-width:900px){.grade{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.45rem 1.1rem;border-radius:9px;border:0;cursor:pointer;font-weight:700;background:var(--petroleo);color:#fff;text-decoration:none;font-size:.95rem}
+@media (prefers-color-scheme: dark){.btn{color:#08262d}}
+.btn.sec{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--linha)}
+.btn.perigo{background:transparent;color:var(--erro);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.mini{min-height:34px;padding:.3rem .7rem;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:wait}
+.linha{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.campo{display:block;margin-top:.9rem}
+.campo span{display:block;font-weight:600;font-size:.92rem;margin-bottom:.3rem}
+.campo input,textarea{width:100%;min-height:44px;padding:.6rem .8rem;border-radius:9px;border:1.5px solid var(--linha);background:var(--papel)}
+textarea{min-height:200px;resize:vertical;font-size:.92rem}
+.status{min-height:1.4em;margin-top:.6rem;font-size:.92rem;color:var(--suave)}
+.status.err{color:var(--erro);font-weight:600}.status.ok{color:var(--verde)}
+.numeros{display:flex;gap:2rem;flex-wrap:wrap;margin:.8rem 0}
+.numeros div{color:var(--suave);font-size:.9rem}
+.numeros strong{display:block;font-size:2rem;font-weight:800;color:var(--tinta);line-height:1.1}
+.trilho{height:8px;border-radius:8px;background:var(--linha);overflow:hidden;margin:.4rem 0 1rem}
+.trilho i{display:block;height:100%;background:var(--verde)}
+.selo{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.82rem;font-weight:700}
+.selo.aberta{background:#dff1e9;color:#1d6b4e}.selo.fechada{background:#f6e7e3;color:#8f2f1f}
+@media (prefers-color-scheme: dark){.selo.aberta{background:#1d3b31;color:#7fd9b2}.selo.fechada{background:#3d2420;color:#ffb3a3}}
+.filtros{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.filtros button{border:1.5px solid var(--linha);background:var(--folha);border-radius:999px;padding:.3rem .8rem;cursor:pointer;font-weight:600;font-size:.88rem}
+.filtros button[aria-pressed="true"]{border-color:var(--petroleo);background:var(--petroleo-claro);color:var(--petroleo)}
+.tabela{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;font-size:.8rem;color:var(--suave);font-weight:600;border-bottom:1.5px solid var(--linha);padding:.5rem .5rem}
+td{border-bottom:1px solid var(--linha);padding:.55rem .5rem;vertical-align:middle}
+td .sub{color:var(--suave);font-size:.85rem}
+.pend{color:var(--ambar);font-weight:600}.feito{color:var(--verde);font-weight:600}
+.acoes-td{white-space:nowrap;text-align:right}
+.qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
+.qr img,.qr canvas{width:180px!important;height:auto!important}
+.endereco{word-break:break-all;font-size:.88rem;color:var(--suave)}
+</style>
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <p>RioSaúde, Diretoria de Administração e Finanças</p>
+  <h1>Avaliação de Maturidade do Gestor SDP: equipe de avaliação</h1>
+</div></header>
+<main class="wrap" id="main"></main>
+
+<script>
+// Endereço do Apps Script (URL /exec da implantação)
+const API = "https://script.google.com/macros/s/AKfycbyaO8SRJlAls_GYUtVhO_V626e427vhOcPNfknoCM7zRkRXJaH9IaB9lDH0vgsDOp3W/exec";
+const URL_AVALIACAO = new URL("./", location.href).href;
+const CHAVE_PIN = "sdp_equipe_pin";
+
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+const erroTexto = e => (e && e.message ? e.message : String(e || "")).replace(/^Exception:\s*/, "") || "Algo deu errado.";
+const chave = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function status(msg, tipo, id = "status") { const s = $("#" + id); if (s) { s.textContent = msg || ""; s.className = "status" + (tipo ? " " + tipo : ""); } }
+
+async function servidor(op, ...args) {
+  if (!/^https:\/\/script\.google\.com\//.test(API)) throw new Error("A página ainda não foi ligada ao Apps Script (endereço da API não configurado).");
+  const r = await fetch(API, { method: "POST", credentials: "omit", redirect: "follow", body: JSON.stringify({ acao: "admin", op, args }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro || "Erro no servidor");
+  return j.dados;
+}
+
+const S = { pin: "", dados: null, filtro: "todos", busca: "", ocupado: false };
+try { S.pin = sessionStorage.getItem(CHAVE_PIN) || ""; } catch (e) {}
+
+function telaPin(msg) {
+  const campo = el("input", { type: "password", inputmode: "numeric", autocomplete: "off", maxlength: "12" });
+  const entrar = async () => {
+    S.pin = campo.value.trim(); status("Conferindo…");
+    try {
+      S.dados = await servidor("adminEstado", S.pin);
+      try { sessionStorage.setItem(CHAVE_PIN, S.pin); } catch (e) {}
+      render();
+    } catch (e) { status(erroTexto(e), "err"); }
+  };
+  campo.addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
+  $("#main").replaceChildren(el("div", { class: "folha", style: "max-width:420px" },
+    el("h2", { text: "Entrar" }), el("p", { class: "lead", text: "Digite o PIN da equipe de avaliação." }),
+    el("label", { class: "campo" }, el("span", { text: "PIN" }), campo),
+    el("div", { class: "linha", style: "margin-top:1rem" }, el("button", { class: "btn", type: "button", onclick: entrar }, "Entrar")),
+    el("p", { class: "status" + (msg ? " err" : ""), id: "status", text: msg || "" })));
+  campo.focus();
+}
+
+async function carregar() {
+  if (!S.pin) return telaPin();
+  try { S.dados = await servidor("adminEstado", S.pin); render(); }
+  catch (e) { S.pin = ""; try { sessionStorage.removeItem(CHAVE_PIN); } catch (x) {} telaPin(erroTexto(e)); }
+}
+
+function render() {
+  const lista = el("div", {}, secaoAcompanhamento());
+  const lado = el("div", {}, secaoSituacao(), secaoRelatorios(), secaoParticipantes(), secaoQr());
+  $("#main").replaceChildren(el("div", { class: "grade" }, lista, lado));
+  desenharQr();
+}
+
+function contagem() {
+  const l = S.dados.participantes.filter(p => !p.foraDaLista);
+  const resp = l.filter(p => p.respondido).length;
+  const rel = S.dados.participantes.filter(p => p.respondido && p.relatorioUrl).length;
+  const totalResp = S.dados.participantes.filter(p => p.respondido).length;
+  return { total: l.length, resp, rel, totalResp };
+}
+
+function secaoSituacao() {
+  const c = contagem();
+  const aberta = S.dados.aberto;
+  return el("section", { class: "folha" },
+    el("div", { class: "linha", style: "justify-content:space-between" },
+      el("h2", { text: "Situação", style: "margin:0" }),
+      el("span", { class: "selo " + (aberta ? "aberta" : "fechada"), text: aberta ? "Aberta para respostas" : "Fechada" })),
+    el("div", { class: "numeros" },
+      el("div", {}, el("strong", { text: `${c.resp} / ${c.total}` }), "responderam"),
+      el("div", {}, el("strong", { text: String(c.total - c.resp) }), "pendentes")),
+    el("div", { class: "trilho" }, el("i", { style: `width:${c.total ? 100 * c.resp / c.total : 0}%` })),
+    el("div", { class: "linha" },
+      el("button", { class: aberta ? "btn perigo" : "btn", type: "button", onclick: () => alternar(!aberta) }, aberta ? "Encerrar respostas" : "Abrir para respostas"),
+      el("a", { class: "btn sec", href: S.dados.planilhaUrl, target: "_blank", rel: "noopener" }, "Abrir planilha")));
+}
+
+function secaoRelatorios() {
+  const c = contagem();
+  const faltam = c.totalResp - c.rel;
+  return el("section", { class: "folha" },
+    el("h2", { text: "Relatórios individuais" }),
+    el("p", { class: "lead", text: `${c.rel} de ${c.totalResp} respostas já têm relatório em PDF na pasta do Drive.` }),
+    el("div", { class: "linha", style: "margin-top:.9rem" },
+      el("button", { class: "btn", type: "button", id: "gerarPend", disabled: !faltam, onclick: () => gerar({}) }, faltam ? `Gerar ${faltam} pendentes` : "Nenhum pendente"),
+      el("button", { class: "btn sec", type: "button", disabled: !c.totalResp, onclick: () => { if (confirm("Refazer todos os relatórios? Os PDFs atuais vão para a lixeira do Drive.")) gerar({ todos: true }); } }, "Refazer todos"),
+      el("a", { class: "btn sec", href: S.dados.pastaUrl, target: "_blank", rel: "noopener" }, "Abrir pasta")),
+    el("p", { class: "status", id: "statusRel", "aria-live": "polite" }));
+}
+
+function secaoParticipantes() {
+  const caixa = el("textarea", { id: "lista", placeholder: "Nome completo; Unidade do SDP; Função" });
+  caixa.value = S.dados.participantes.filter(p => !p.foraDaLista).map(p => [p.nome, p.unidade, p.funcao].filter((x, i) => i === 0 || x).join("; ")).join("\n");
+  return el("section", { class: "folha" },
+    el("h2", { text: `Participantes (${contagem().total})` }),
+    el("p", { class: "lead", text: "Um participante por linha, no formato: Nome completo; Unidade do SDP; Função. Também dá para colar três colunas copiadas do Excel. Unidade e função são opcionais e aparecem já preenchidas no questionário." }),
+    el("label", { class: "campo" }, caixa),
+    el("div", { class: "linha", style: "margin-top:.7rem" },
+      el("button", { class: "btn", type: "button", onclick: async ev => {
+        if (!confirm("Salvar a lista de participantes?")) return;
+        ev.target.disabled = true;
+        try { S.dados = await servidor("adminSalvarParticipantes", S.pin, caixa.value); render(); }
+        catch (e) { alert(erroTexto(e)); ev.target.disabled = false; }
+      } }, "Salvar lista")));
+}
+
+function secaoQr() {
+  return el("section", { class: "folha" },
+    el("h2", { text: "Endereço da avaliação" }),
+    el("div", { class: "linha", style: "align-items:flex-start;margin-top:.6rem" },
+      el("div", { class: "qr", id: "qr" }),
+      el("div", { style: "flex:1;min-width:180px" },
+        el("p", { class: "endereco", text: URL_AVALIACAO }),
+        el("div", { class: "linha", style: "margin-top:.6rem" },
+          el("button", { class: "btn sec mini", type: "button", onclick: () => copiar(URL_AVALIACAO, "Endereço copiado.") }, "Copiar endereço")))));
+}
+
+function desenharQr() {
+  const alvo = $("#qr"); if (!alvo) return;
+  if (typeof QRCode === "undefined") { alvo.textContent = "QR Code indisponível"; return; }
+  new QRCode(alvo, { text: URL_AVALIACAO, width: 360, height: 360, colorDark: "#14262f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+}
+
+function secaoAcompanhamento() {
+  const todos = S.dados.participantes;
+  const busca = el("input", { type: "search", placeholder: "Buscar por nome ou unidade", value: S.busca });
+  busca.addEventListener("input", () => { S.busca = busca.value; const t = $("#tabela"); t.replaceChildren(tabela()); });
+  const filtro = (id, rotulo) => el("button", { type: "button", "aria-pressed": S.filtro === id ? "true" : "false",
+    onclick: () => { S.filtro = id; render(); } }, rotulo);
+  const pendentes = todos.filter(p => !p.respondido && !p.foraDaLista).map(p => p.nome);
+  function tabela() {
+    const lista = todos.filter(p =>
+      (S.filtro === "todos" || (S.filtro === "resp" ? p.respondido : !p.respondido)) &&
+      (!S.busca || chave(p.nome + " " + p.unidade).includes(chave(S.busca))));
+    if (!lista.length) return el("p", { class: "lead", text: "Nenhum participante neste filtro." });
+    const tb = el("tbody");
+    lista.forEach(p => tb.append(el("tr", {},
+      el("td", {}, el("div", { style: "font-weight:600", text: p.nome }),
+        el("div", { class: "sub", text: [p.unidade, p.funcao].filter(Boolean).join(", ") + (p.foraDaLista ? " (fora da lista atual)" : "") })),
+      el("td", {}, p.respondido
+        ? el("span", {}, el("span", { class: "feito", text: "Respondeu" }), el("div", { class: "sub", text: dataHora(p.enviadoEm) }))
+        : el("span", { class: "pend", text: "Pendente" })),
+      el("td", {}, p.respondido ? el("span", {}, el("strong", { text: p.media != null ? p.media.toFixed(1).replace(".", ",") : "–" }),
+        el("div", { class: "sub", text: p.nivel || "" })) : ""),
+      el("td", { class: "acoes-td" }, p.respondido ? el("span", { class: "linha", style: "justify-content:flex-end" },
+        p.relatorioUrl ? el("a", { class: "btn mini", href: p.relatorioUrl, target: "_blank", rel: "noopener" }, "Abrir PDF") : null,
+        el("button", { class: "btn sec mini", type: "button", onclick: () => gerar({ nome: p.nome }) }, p.relatorioUrl ? "Refazer" : "Gerar PDF"),
+        el("button", { class: "btn perigo mini", type: "button", onclick: () => liberar(p.nome) }, "Liberar nova resposta")) : ""))));
+    return el("div", { class: "tabela" }, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { text: "Participante" }), el("th", { text: "Situação" }), el("th", { text: "Média" }), el("th", { text: "" }))), tb));
+  }
+  return el("section", { class: "folha" },
+    el("h2", { text: "Acompanhamento" }),
+    el("div", { class: "filtros" }, filtro("todos", `Todos (${todos.length})`), filtro("resp", `Responderam (${todos.filter(p => p.respondido).length})`), filtro("pend", `Pendentes (${pendentes.length})`)),
+    el("label", { class: "campo", style: "margin-top:0" }, busca),
+    el("div", { class: "linha", style: "margin:.7rem 0" },
+      el("button", { class: "btn sec mini", type: "button", disabled: !pendentes.length, onclick: () => copiar(pendentes.join("\n"), `${pendentes.length} nomes pendentes copiados.`) }, "Copiar nomes pendentes"),
+      el("span", { class: "status", id: "status", style: "margin:0" })),
+    el("div", { id: "tabela" }, tabela()));
+}
+
+function dataHora(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function copiar(texto, msg) {
+  try { await navigator.clipboard.writeText(texto); status(msg, "ok"); }
+  catch (e) { prompt("Copie o texto abaixo:", texto); }
+}
+
+async function alternar(abrir) {
+  if (!confirm(abrir ? "Abrir a avaliação para respostas?" : "Encerrar as respostas? Quem ainda não enviou não conseguirá mais responder.")) return;
+  try { S.dados = await servidor("adminAbrir", S.pin, abrir); render(); } catch (e) { alert(erroTexto(e)); }
+}
+
+async function liberar(nome) {
+  if (!confirm(`Apagar a resposta de ${nome} para que responda de novo? A resposta atual e o relatório serão descartados.`)) return;
+  try { S.dados = await servidor("adminLiberar", S.pin, nome); render(); } catch (e) { alert(erroTexto(e)); }
+}
+
+async function gerar(opcoes) {
+  if (S.ocupado) return;
+  S.ocupado = true;
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  let total = 0;
+  try {
+    while (true) {
+      status(total ? `${total} relatório(s) gerado(s). Continuando…` : "Gerando relatórios… isso pode levar alguns minutos.", "", "statusRel");
+      const r = await servidor("adminGerarRelatorios", S.pin, opcoes);
+      total += r.gerados;
+      S.dados = r.estado;
+      if (!r.pendentes || opcoes.nome || !r.gerados) break;
+      if (opcoes.todos) opcoes = { todos: true, desde: r.desde }; // continua a mesma rodada
+    }
+    S.ocupado = false; render();
+    status(`${total} relatório(s) gerado(s) na pasta do Drive.`, "ok", "statusRel");
+  } catch (e) {
+    S.ocupado = false; render();
+    status(erroTexto(e), "err", "statusRel");
+  }
+}
+
+carregar();
+</script>
+</body>
+</html>

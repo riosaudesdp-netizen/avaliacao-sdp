@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avaliação de Maturidade do Gestor SDP — RioSaúde</title>
+<meta name="theme-color" content="#0e5a6b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#f3f6f5; --folha:#ffffff; --tinta:#14262f; --suave:#56676d; --linha:#d5dfde;
+  --petroleo:#0e5a6b; --petroleo-claro:#e3eef0; --verde:#2f8f6b; --ambar:#c98a1b; --erro:#b3412e;
+  --n1:#b3412e; --n2:#c98a1b; --n3:#7a8b2b; --n4:#2f8f6b; --n5:#0e5a6b;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --papel:#0f1a1e; --folha:#16252b; --tinta:#e7eff0; --suave:#9fb2b6; --linha:#2b3e45;
+    --petroleo:#5fb3c4; --petroleo-claro:#1c3640; --verde:#5cc39a; --ambar:#e4ad4a; --erro:#ff8d78;
+    --n1:#ff8d78; --n2:#e4ad4a; --n3:#b8c75a; --n4:#5cc39a; --n5:#5fb3c4;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(5rem + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--petroleo);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.1rem}
+
+/* Cabeçalho */
+.topo{background:var(--petroleo);color:#fff;padding:2.2rem 0 2rem}
+@media (prefers-color-scheme: dark){.topo{background:#0b3a45}}
+.topo .org{margin:0;font-size:.95rem;opacity:.85;font-weight:500}
+.topo h1{margin:.35rem 0 0;font-weight:800;font-size:clamp(1.9rem,6vw,2.9rem);line-height:1.05;letter-spacing:-.02em;max-width:16ch}
+.topo .deco{display:flex;gap:4px;margin-top:1.3rem;max-width:260px}
+.topo .deco i{flex:1;height:8px;border-radius:2px;background:#fff;opacity:.25}
+.topo .deco i:nth-child(2){opacity:.4}.topo .deco i:nth-child(3){opacity:.55}.topo .deco i:nth-child(4){opacity:.75}.topo .deco i:nth-child(5){opacity:1}
+
+/* Barra de progresso fixa */
+.progresso{position:sticky;top:0;z-index:5;background:var(--folha);border-bottom:1px solid var(--linha)}
+.progresso .wrap{display:flex;align-items:center;gap:1rem;padding-top:.7rem;padding-bottom:.7rem}
+.progresso .etapa{font-weight:600;font-size:.95rem;white-space:nowrap}
+.progresso .trilho{flex:1;height:6px;border-radius:6px;background:var(--linha);overflow:hidden}
+.progresso .trilho i{display:block;height:100%;background:var(--petroleo);transition:width .3s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--folha)}
+
+main{padding:2rem 0 4rem}
+h2{font-weight:800;font-size:1.6rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 .5rem}
+p{margin:.4rem 0 0;max-width:65ch}
+.lead{color:var(--suave)}
+.folha{background:var(--folha);border:1px solid var(--linha);border-radius:14px;padding:1.5rem}
+
+/* Login */
+.intro{font-family:var(--serif);font-size:1.08rem;line-height:1.65}
+.intro ul{margin:.6rem 0 0;padding-left:1.2rem}
+.campo{display:block;margin-top:1.1rem}
+.campo>span{display:block;font-weight:600;font-size:.95rem;margin-bottom:.35rem}
+.campo input,.campo select{width:100%;min-height:50px;padding:.7rem .85rem;border-radius:10px;border:1.5px solid var(--linha);background:var(--papel);font-size:1.05rem}
+.campo input:focus,.campo select:focus{outline:none;border-color:var(--petroleo);box-shadow:0 0 0 3px var(--petroleo-claro)}
+.dica{font-size:.92rem;color:var(--suave);margin-top:.35rem}
+.status{min-height:1.4em;margin-top:.7rem;font-size:.95rem;color:var(--suave)}
+.status.err{color:var(--erro);font-weight:600}
+.status.ok{color:var(--verde)}
+
+/* Botões */
+.acoes{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.6rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:.6rem 1.5rem;border-radius:10px;border:0;cursor:pointer;font-weight:700;font-size:1.02rem;background:var(--petroleo);color:#fff}
+@media (prefers-color-scheme: dark){.btn{color:#08262d}}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.sec{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--linha)}
+.link{background:none;border:0;padding:.2rem;cursor:pointer;color:var(--petroleo);text-decoration:underline;font-size:.95rem}
+.eu{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline;margin-bottom:1.4rem;color:var(--suave);font-size:.95rem}
+.eu strong{color:var(--tinta)}
+
+/* Afirmações com régua 1–5 */
+.secao-titulo{font-size:.95rem;font-weight:600;color:var(--petroleo);margin:0 0 .2rem}
+.instrucao{color:var(--suave);font-size:.98rem}
+.item{padding:1.3rem 0 1.4rem;border-top:1px solid var(--linha)}
+.item:first-of-type{border-top:0}
+.item.faltando .afirmacao{color:var(--erro)}
+.num{font-family:var(--sans);font-weight:700;color:var(--suave);font-size:.9rem;margin-right:.4rem}
+.afirmacao{font-family:var(--serif);font-size:1.18rem;line-height:1.5;margin:0}
+.regua{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:.9rem}
+.regua button{min-height:52px;border-radius:8px;border:1.5px solid var(--linha);background:var(--folha);cursor:pointer;font-weight:700;font-size:1.15rem;
+  transition:background .15s,border-color .15s,color .15s}
+.regua button:hover{border-color:var(--petroleo)}
+.regua button.cheio{border-color:transparent;color:#fff}
+.regua[data-v="1"] button.cheio{background:var(--n1)}.regua[data-v="2"] button.cheio{background:var(--n2)}
+.regua[data-v="3"] button.cheio{background:var(--n3)}.regua[data-v="4"] button.cheio{background:var(--n4)}
+.regua[data-v="5"] button.cheio{background:var(--n5)}
+@media (prefers-color-scheme: dark){.regua button.cheio{color:#0f1a1e}}
+.regua button.cheio:not([aria-pressed="true"]){opacity:.38}
+.ancoras{display:flex;justify-content:space-between;gap:1rem;margin-top:.4rem;font-size:.85rem;color:var(--suave)}
+.ancoras span:last-child{text-align:right}
+
+/* Opções (autoavaliação, função…) */
+.opcoes{display:grid;gap:.5rem;margin-top:.8rem}
+.opcao{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem .9rem;border:1.5px solid var(--linha);border-radius:10px;cursor:pointer;background:var(--folha)}
+.opcao input{width:20px;height:20px;margin:.15rem 0 0;accent-color:var(--petroleo);flex:none}
+.opcao:has(input:checked){border-color:var(--petroleo);background:var(--petroleo-claro)}
+
+/* Revisão e confirmação */
+.resumo{list-style:none;padding:0;margin:1rem 0 0;border-top:1px solid var(--linha)}
+.resumo li{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--linha)}
+.resumo .ok{color:var(--verde);font-weight:600}.resumo .falta{color:var(--erro);font-weight:600}
+.selo{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:#fff;background:var(--verde);margin-bottom:1rem}
+.selo.aviso{background:var(--ambar)}
+@media (prefers-reduced-motion: no-preference){.recem .selo{animation:entra .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes entra{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <p class="org">RioSaúde, Diretoria de Administração e Finanças</p>
+    <h1>Avaliação de Maturidade do Gestor SDP</h1>
+    <div class="deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</header>
+<div class="progresso" id="progresso" hidden>
+  <div class="wrap"><span class="etapa" id="etapa"></span><div class="trilho"><i id="trilho"></i></div></div>
+</div>
+<main class="wrap" id="main"><p class="lead">Carregando a avaliação…</p></main>
+
+<script>
+// Endereço do Apps Script (URL /exec da implantação)
+const API = "https://script.google.com/macros/s/AKfycbyaO8SRJlAls_GYUtVhO_V626e427vhOcPNfknoCM7zRkRXJaH9IaB9lDH0vgsDOp3W/exec";
+
+const CHAVE_DISP = "sdp_dispositivo", CHAVE_NOME = "sdp_participante", CHAVE_RASC = "sdp_rascunho";
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+const ler = (k, p) => { try { const v = localStorage.getItem(k); return v == null ? p : JSON.parse(v); } catch (e) { return p; } };
+const gravar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const chave = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function status(msg, tipo) { const s = $("#status"); if (s) { s.textContent = msg || ""; s.className = "status" + (tipo ? " " + tipo : ""); } }
+const erroTexto = e => (e && e.message ? e.message : String(e || "")).replace(/^Exception:\s*/, "") || "Algo deu errado. Tente de novo.";
+
+async function api(params, corpo) {
+  if (!/^https:\/\/script\.google\.com\//.test(API)) throw new Error("A página ainda não foi ligada ao Apps Script (endereço da API não configurado).");
+  const r = corpo
+    ? await fetch(API, { method: "POST", body: JSON.stringify(corpo), credentials: "omit", redirect: "follow" })
+    : await fetch(API + "?api=1&" + new URLSearchParams(params).toString(), { credentials: "omit", redirect: "follow" });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro || "Erro no servidor");
+  return j.dados;
+}
+
+const DISP = (() => {
+  let d = ler(CHAVE_DISP, null);
+  if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : "d" + Date.now() + Math.random().toString(36).slice(2)); gravar(CHAVE_DISP, d); }
+  return d;
+})();
+
+const S = { dados: null, eu: ler(CHAVE_NOME, null), passo: 0, resp: {}, enviando: false };
+
+function carregarRascunho() {
+  const r = ler(CHAVE_RASC, null);
+  S.resp = r && r.nome === S.eu ? (r.resp || {}) : {};
+  S.passo = r && r.nome === S.eu ? (r.passo || 0) : 0;
+}
+function salvarRascunho() { gravar(CHAVE_RASC, { nome: S.eu, resp: S.resp, passo: S.passo }); }
+
+/* ---------- Estrutura das etapas ---------- */
+function etapas() {
+  const q = S.dados.questionario;
+  return [{ tipo: "ident", titulo: "Identificação" }]
+    .concat(q.map((s, i) => ({ tipo: "secao", titulo: s.titulo, secao: s })))
+    .concat([{ tipo: "revisao", titulo: "Revisão e envio" }]);
+}
+function perguntasDa(etapa) {
+  if (etapa.tipo === "ident") return S.dados.identificacao.map(c => ({ codigo: c.codigo }));
+  if (etapa.tipo === "secao") return etapa.secao.perguntas;
+  return [];
+}
+function faltando(etapa) {
+  return perguntasDa(etapa).filter(p => {
+    const v = S.resp[p.codigo];
+    return v == null || String(v).trim() === "";
+  }).map(p => p.codigo);
+}
+
+/* ---------- Carregamento ---------- */
+async function iniciar() {
+  try {
+    S.dados = await api(S.eu ? { acao: "estado", n: S.eu } : { acao: "estado" });
+    if (S.eu && !S.dados.participante) { sair(true); }
+    if (S.eu) carregarRascunho();
+    render();
+  } catch (e) {
+    $("#main").replaceChildren(el("div", { class: "folha" },
+      el("h2", { text: "Não foi possível carregar a avaliação" }),
+      el("p", { class: "lead", text: erroTexto(e) }),
+      el("div", { class: "acoes" }, el("button", { class: "btn", type: "button", onclick: () => location.reload() }, "Tentar de novo"))));
+  }
+}
+
+function render() {
+  const main = $("#main");
+  const barra = $("#progresso");
+  barra.hidden = true;
+  if (!S.eu) return telaLogin(main);
+  if (S.dados.respondido) return telaJaRespondeu(main);
+  if (!S.dados.aberto) return telaFechada(main);
+  telaEtapa(main);
+}
+
+function telaLogin(main) {
+  const nomes = S.dados.participantes || [];
+  const intro = el("div", { class: "intro" },
+    el("p", { text: "Este formulário avalia o nível de maturidade dos gestores e cogestores do Sistema Descentralizado de Pagamento: o domínio sobre responsabilidades legais, aplicação de recursos, prestação de contas, retenções tributárias, documentação obrigatória e boas práticas de gestão, conforme o Decreto Rio nº 50.162/2022." }),
+    el("p", { text: "Suas respostas apoiam ações de capacitação e padronização. Responda com atenção e de forma fiel à realidade da sua unidade." }));
+  if (!S.dados.aberto) {
+    main.replaceChildren(el("div", { class: "folha" }, el("h2", { text: "A avaliação não está aberta" }),
+      el("p", { class: "lead", text: "O período de respostas ainda não começou ou já foi encerrado. Em caso de dúvida, procure a equipe de avaliação das contas de SDP." })));
+    return;
+  }
+  if (!nomes.length) {
+    main.replaceChildren(el("div", { class: "folha" }, el("h2", { text: "Lista de participantes indisponível" }),
+      el("p", { class: "lead", text: "A lista de participantes ainda não foi cadastrada. Procure a equipe de avaliação." })));
+    return;
+  }
+  const busca = el("input", { type: "search", placeholder: "Digite parte do seu nome", autocomplete: "off" });
+  const lista = el("select", { "aria-label": "Seu nome" });
+  const preencher = () => {
+    const q = chave(busca.value);
+    const f = nomes.filter(n => !q || chave(n).includes(q));
+    lista.replaceChildren(el("option", { value: "", text: f.length ? "Escolha seu nome" : "Nenhum nome encontrado" }), ...f.map(n => el("option", { value: n, text: n })));
+    if (f.length === 1) lista.value = f[0];
+  };
+  busca.addEventListener("input", preencher); preencher();
+  const entrar = async () => {
+    if (!lista.value) { status("Escolha seu nome na lista.", "err"); lista.focus(); return; }
+    S.eu = lista.value; gravar(CHAVE_NOME, S.eu);
+    status("Conferindo…");
+    $("#main").querySelectorAll("button").forEach(b => b.disabled = true);
+    await iniciar();
+  };
+  main.replaceChildren(
+    intro,
+    el("div", { class: "folha", style: "margin-top:1.6rem" },
+      el("h2", { text: "Identifique-se para começar" }),
+      el("label", { class: "campo" }, el("span", { text: "Buscar" }), busca),
+      el("label", { class: "campo" }, el("span", { text: "Seu nome" }), lista),
+      el("p", { class: "dica", text: "Não encontrou seu nome? Procure a equipe de avaliação das contas de SDP." }),
+      el("div", { class: "acoes" }, el("button", { class: "btn", type: "button", onclick: entrar }, "Começar avaliação")),
+      el("p", { class: "status", id: "status", "aria-live": "polite" })));
+}
+
+function sair(silencioso) {
+  S.eu = null; S.resp = {}; S.passo = 0;
+  gravar(CHAVE_NOME, null); gravar(CHAVE_RASC, null);
+  if (!silencioso) iniciar();
+}
+
+function quem() {
+  return el("div", { class: "eu" },
+    el("span", {}, "Respondendo como ", el("strong", { text: S.eu })),
+    el("button", { class: "link", type: "button", onclick: () => { if (confirm("Trocar de nome? As respostas preenchidas neste aparelho serão descartadas.")) sair(); } }, "Não é você? Trocar nome"));
+}
+
+function dataHora(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function telaJaRespondeu(main) {
+  const recem = S.recem; S.recem = false;
+  main.replaceChildren(el("div", { class: "folha" + (recem ? " recem" : "") },
+    el("div", { class: "selo", "aria-hidden": "true", text: "✓" }),
+    el("h2", { text: recem ? "Avaliação enviada" : "Você já respondeu esta avaliação" }),
+    el("p", { class: "lead", text: `Resposta de ${S.eu} registrada em ${dataHora(S.dados.respondido.enviadoEm)}.` }),
+    el("p", { class: "lead", text: recem ? "Obrigado pela participação. Você já pode fechar esta página." : "Cada participante responde uma única vez. Se precisar refazer, procure a equipe de avaliação das contas de SDP." }),
+    el("div", { class: "acoes" }, el("button", { class: "link", type: "button", onclick: () => sair() }, "Não é você? Trocar nome"))));
+}
+
+function telaFechada(main) {
+  main.replaceChildren(quem(), el("div", { class: "folha" },
+    el("div", { class: "selo aviso", "aria-hidden": "true", text: "!" }),
+    el("h2", { text: "A avaliação não está aberta" }),
+    el("p", { class: "lead", text: "O período de respostas ainda não começou ou já foi encerrado." })));
+}
+
+/* ---------- Etapas do questionário ---------- */
+function telaEtapa(main) {
+  const lista = etapas();
+  S.passo = Math.min(Math.max(0, S.passo), lista.length - 1);
+  const et = lista[S.passo];
+  $("#progresso").hidden = false;
+  $("#etapa").textContent = `Etapa ${S.passo + 1} de ${lista.length}`;
+  $("#trilho").style.width = (100 * (S.passo + 1) / lista.length) + "%";
+
+  const corpo = el("div", { class: "folha" });
+  if (et.tipo === "ident") {
+    if (S.dados.previo) {
+      if (!S.resp.unidade && S.dados.previo.unidade) S.resp.unidade = S.dados.previo.unidade;
+      if (!S.resp.funcao && S.dados.previo.funcao) S.resp.funcao = S.dados.previo.funcao;
+    }
+    corpo.append(el("h2", { text: "Identificação" }), el("p", { class: "lead", text: "Confira e complete seus dados." }));
+    S.dados.identificacao.forEach(c => corpo.append(campoIdent(c)));
+  } else if (et.tipo === "secao") {
+    const temEscala = et.secao.perguntas.some(p => p.tipo === "escala");
+    const nSecao = (et.secao.titulo.match(/^SEÇÃO\s+(\d+)/i) || [])[1];
+    if (nSecao) corpo.append(el("p", { class: "secao-titulo", text: "Seção " + nSecao + " de " + S.dados.questionario.filter(x => /^SEÇÃO/i.test(x.titulo)).length }));
+    corpo.append(el("h2", { text: et.secao.titulo.replace(/^SEÇÃO\s+\d+\s+–\s+/i, "") }));
+    if (temEscala) corpo.append(el("p", { class: "instrucao", text: "Para cada afirmação, marque de 1 (desconhece ou não aplica o conceito) a 5 (domina completamente e aplica de forma exemplar)." }));
+    et.secao.perguntas.forEach(p => corpo.append(p.tipo === "escala" ? itemEscala(p) : itemOpcoes(p)));
+  } else {
+    corpo.append(el("h2", { text: "Revisão e envio" }),
+      el("p", { class: "lead", text: "Confira se todas as etapas estão completas. Depois de enviada, a avaliação não pode ser alterada." }));
+    const ul = el("ul", { class: "resumo" });
+    lista.slice(0, -1).forEach((e, i) => {
+      const f = faltando(e).length;
+      ul.append(el("li", {},
+        el("button", { class: "link", type: "button", onclick: () => irPara(i) }, e.titulo.replace(/^SEÇÃO\s+(\d+)\s+–\s+/i, "Seção $1: ")),
+        el("span", { class: f ? "falta" : "ok", text: f ? `${f} sem resposta` : "Completa" })));
+    });
+    corpo.append(ul);
+  }
+
+  const voltar = S.passo > 0 ? el("button", { class: "btn sec", type: "button", onclick: () => irPara(S.passo - 1) }, "Voltar") : null;
+  const ultimo = et.tipo === "revisao";
+  const avancar = el("button", { class: "btn", type: "button", id: "avancar", onclick: ultimo ? enviar : () => avancarEtapa(et) }, ultimo ? "Enviar avaliação" : "Continuar");
+  corpo.append(el("div", { class: "acoes" }, voltar, avancar), el("p", { class: "status", id: "status", "aria-live": "polite" }));
+  main.replaceChildren(quem(), corpo);
+}
+
+function irPara(i) { S.passo = i; salvarRascunho(); render(); window.scrollTo({ top: 0 }); }
+
+function avancarEtapa(et) {
+  const f = faltando(et);
+  document.querySelectorAll(".item").forEach(n => n.classList.toggle("faltando", f.includes(n.dataset.codigo)));
+  if (et.tipo === "ident") {
+    const email = String(S.resp.email || "");
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status("Confira o e-mail informado.", "err"); return; }
+    const tel = String(S.resp.telefone || "").replace(/\D/g, "");
+    if (S.resp.telefone && tel.length < 8) { status("Confira o telefone informado.", "err"); return; }
+  }
+  if (f.length) {
+    status(f.length === 1 ? "Falta responder 1 item desta etapa." : `Faltam responder ${f.length} itens desta etapa.`, "err");
+    const alvo = document.querySelector(".item.faltando"); if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  irPara(S.passo + 1);
+}
+
+function campoIdent(c) {
+  const wrap = el("div", { class: "item", "data-codigo": c.codigo, style: "padding:.2rem 0;border:0" });
+  if (c.tipo === "opcoes") {
+    const grupo = el("div", { class: "opcoes", role: "radiogroup", "aria-label": c.rotulo });
+    c.opcoes.forEach(o => {
+      const r = el("input", { type: "radio", name: c.codigo, value: o });
+      r.checked = S.resp[c.codigo] === o;
+      r.addEventListener("change", () => { S.resp[c.codigo] = o; salvarRascunho(); wrap.classList.remove("faltando"); });
+      grupo.append(el("label", { class: "opcao" }, r, el("span", { text: o })));
+    });
+    wrap.append(el("div", { class: "campo" }, el("span", { class: "afirmacao", style: "font-family:var(--sans);font-size:.95rem;font-weight:600", text: c.rotulo }), grupo));
+  } else {
+    const inp = el("input", {
+      type: c.tipo === "email" ? "email" : c.tipo === "tel" ? "tel" : "text",
+      autocomplete: c.tipo === "email" ? "email" : c.tipo === "tel" ? "tel" : "off",
+      inputmode: c.tipo === "tel" ? "tel" : null, maxlength: "120"
+    });
+    inp.value = S.resp[c.codigo] || "";
+    inp.addEventListener("input", () => { S.resp[c.codigo] = inp.value; salvarRascunho(); wrap.classList.remove("faltando"); });
+    wrap.append(el("label", { class: "campo" }, el("span", { text: c.rotulo }), inp));
+  }
+  return wrap;
+}
+
+function itemEscala(p) {
+  const regua = el("div", { class: "regua", role: "radiogroup", "aria-label": "Nota para a afirmação " + p.numero });
+  const pintar = () => {
+    const v = Number(S.resp[p.codigo]) || 0;
+    regua.dataset.v = v || "";
+    regua.querySelectorAll("button").forEach(b => {
+      const n = Number(b.dataset.n);
+      b.classList.toggle("cheio", v > 0 && n <= v);
+      b.setAttribute("aria-pressed", n === v ? "true" : "false");
+    });
+  };
+  for (let n = 1; n <= 5; n++) {
+    regua.append(el("button", { type: "button", "data-n": n, "aria-label": "Nota " + n, onclick: () => {
+      S.resp[p.codigo] = n; salvarRascunho(); pintar(); regua.closest(".item").classList.remove("faltando");
+    } }, String(n)));
+  }
+  pintar();
+  return el("div", { class: "item", "data-codigo": p.codigo },
+    el("p", { class: "afirmacao" }, el("span", { class: "num", text: p.numero + "." }), p.texto),
+    regua,
+    el("div", { class: "ancoras" }, el("span", { text: "Desconhece ou não aplica" }), el("span", { text: "Domina e aplica de forma exemplar" })));
+}
+
+function itemOpcoes(p) {
+  const grupo = el("div", { class: "opcoes", role: "radiogroup" });
+  p.opcoes.forEach(o => {
+    const r = el("input", { type: "radio", name: p.codigo, value: o });
+    r.checked = S.resp[p.codigo] === o;
+    r.addEventListener("change", () => { S.resp[p.codigo] = o; salvarRascunho(); grupo.closest(".item").classList.remove("faltando"); });
+    grupo.append(el("label", { class: "opcao" }, r, el("span", { text: o })));
+  });
+  return el("div", { class: "item", "data-codigo": p.codigo },
+    el("p", { class: "afirmacao" }, el("span", { class: "num", text: p.numero + "." }), p.texto), grupo);
+}
+
+async function enviar() {
+  if (S.enviando) return;
+  const lista = etapas();
+  const pend = lista.slice(0, -1).findIndex(e => faltando(e).length);
+  if (pend >= 0) { status("Há etapas incompletas. Toque no nome da etapa para completar.", "err"); return; }
+  if (!confirm("Enviar a avaliação? Depois de enviada, ela não pode ser alterada.")) return;
+  S.enviando = true;
+  const b = $("#avancar"); b.disabled = true; b.textContent = "Enviando…";
+  try {
+    const r = await api(null, { acao: "enviar", dispositivo: DISP, participante: S.eu, respostas: S.resp });
+    S.dados.respondido = { enviadoEm: r.enviadoEm };
+    S.recem = true;
+    gravar(CHAVE_RASC, null);
+    window.scrollTo({ top: 0 });
+    render();
+  } catch (e) {
+    status(erroTexto(e), "err");
+    if (/já respondeu/.test(erroTexto(e))) { await iniciar(); }
+  } finally {
+    S.enviando = false;
+    const b2 = $("#avancar"); if (b2) { b2.disabled = false; b2.textContent = "Enviar avaliação"; }
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>
