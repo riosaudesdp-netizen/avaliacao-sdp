@@ -110,9 +110,19 @@ p{margin:.4rem 0 0;max-width:65ch}
 .opcao input{width:20px;height:20px;margin:.15rem 0 0;accent-color:var(--petroleo);flex:none}
 .opcao:has(input:checked){border-color:var(--petroleo);background:var(--petroleo-claro)}
 
+/* Termo de ciência (LGPD) */
+.termo{font-family:var(--serif);font-size:1.02rem;line-height:1.6}
+.termo h3{font-family:var(--sans);font-size:1rem;font-weight:700;margin:1.1rem 0 .2rem;color:var(--petroleo)}
+.termo p{margin:.2rem 0 0}
+.aceite{display:flex;gap:.8rem;align-items:flex-start;margin-top:1.4rem;padding:1rem;border:1.5px solid var(--linha);border-radius:10px;cursor:pointer;font-weight:600}
+.aceite input{width:22px;height:22px;margin:.1rem 0 0;accent-color:var(--petroleo);flex:none}
+.aceite:has(input:checked){border-color:var(--petroleo);background:var(--petroleo-claro)}
+.item.faltando .aceite{border-color:var(--erro)}
+
 /* Revisão e confirmação */
 .resumo{list-style:none;padding:0;margin:1rem 0 0;border-top:1px solid var(--linha)}
 .resumo li{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--linha)}
+.resumo .link{text-align:left}
 .resumo .ok{color:var(--verde);font-weight:600}.resumo .falta{color:var(--erro);font-weight:600}
 .selo{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:#fff;background:var(--verde);margin-bottom:1rem}
 .selo.aviso{background:var(--ambar)}
@@ -187,11 +197,12 @@ function salvarRascunho() { gravar(CHAVE_RASC, { nome: S.eu, resp: S.resp, passo
 /* ---------- Estrutura das etapas ---------- */
 function etapas() {
   const q = S.dados.questionario;
-  return [{ tipo: "ident", titulo: "Identificação" }]
+  return [{ tipo: "termo", titulo: "Ciência sobre dados pessoais" }, { tipo: "ident", titulo: "Identificação" }]
     .concat(q.map((s, i) => ({ tipo: "secao", titulo: s.titulo, secao: s })))
     .concat([{ tipo: "revisao", titulo: "Revisão e envio" }]);
 }
 function perguntasDa(etapa) {
+  if (etapa.tipo === "termo") return [{ codigo: "ciencia" }];
   if (etapa.tipo === "ident") return S.dados.identificacao.map(c => ({ codigo: c.codigo }));
   if (etapa.tipo === "secao") return etapa.secao.perguntas;
   return [];
@@ -199,6 +210,7 @@ function perguntasDa(etapa) {
 function faltando(etapa) {
   return perguntasDa(etapa).filter(p => {
     const v = S.resp[p.codigo];
+    if (p.codigo === "ciencia") return v !== true;
     return v == null || String(v).trim() === "";
   }).map(p => p.codigo);
 }
@@ -314,12 +326,14 @@ function telaEtapa(main) {
   $("#trilho").style.width = (100 * (S.passo + 1) / lista.length) + "%";
 
   const corpo = el("div", { class: "folha" });
-  if (et.tipo === "ident") {
+  if (et.tipo === "termo") {
+    corpo.append(el("h2", { text: "Ciência sobre o tratamento de dados pessoais" }), termoLgpd());
+  } else if (et.tipo === "ident") {
     if (S.dados.previo) {
       if (!S.resp.unidade && S.dados.previo.unidade) S.resp.unidade = S.dados.previo.unidade;
       if (!S.resp.funcao && S.dados.previo.funcao) S.resp.funcao = S.dados.previo.funcao;
     }
-    corpo.append(el("h2", { text: "Identificação" }), el("p", { class: "lead", text: "Confira e complete seus dados." }));
+    corpo.append(el("h2", { text: "Identificação" }), el("p", { class: "lead", text: "Confira e complete seus dados. O CPF é usado para atualizar os dados junto ao banco e liberar o acesso de consulta à conta do seu SDP." }));
     S.dados.identificacao.forEach(c => corpo.append(campoIdent(c)));
   } else if (et.tipo === "secao") {
     const temEscala = et.secao.perguntas.some(p => p.tipo === "escala");
@@ -357,7 +371,8 @@ function avancarEtapa(et) {
     const email = String(S.resp.email || "");
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status("Confira o e-mail informado.", "err"); return; }
     const tel = String(S.resp.telefone || "").replace(/\D/g, "");
-    if (S.resp.telefone && tel.length < 8) { status("Confira o telefone informado.", "err"); return; }
+    if (S.resp.telefone && (tel.length < 10 || tel.length > 11)) { status("Informe o telefone com DDD.", "err"); return; }
+    if (S.resp.cpf && !cpfValido(S.resp.cpf)) { status("CPF inválido. Confira os números informados.", "err"); return; }
   }
   if (f.length) {
     status(f.length === 1 ? "Falta responder 1 item desta etapa." : `Faltam responder ${f.length} itens desta etapa.`, "err");
@@ -366,6 +381,40 @@ function avancarEtapa(et) {
   }
   irPara(S.passo + 1);
 }
+
+const TERMO = [
+  ["", "Em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018), informamos como os seus dados serão tratados nesta avaliação."],
+  ["Quais dados", "Nome, e-mail, telefone, CPF, unidade do SDP, função, tempo na função e as respostas a este questionário."],
+  ["Para que serão usados", "Para avaliar o nível de maturidade dos gestores e cogestores do SDP e planejar ações de capacitação e padronização; para atualizar o cadastro dos gestores; e, no caso do CPF, para atualizar os dados junto à instituição bancária e viabilizar a abertura de acesso de consulta às contas do respectivo SDP."],
+  ["Base legal", "Execução de políticas públicas e cumprimento de obrigações legais e regulatórias pela administração pública (art. 7º, incisos II e III, e art. 23 da LGPD)."],
+  ["Quem terá acesso", "Somente a equipe de avaliação das contas de SDP da Diretoria de Administração e Finanças da RioSaúde. Os dados não serão divulgados nem compartilhados com terceiros, exceto quando necessário para as finalidades acima, como a instituição bancária no caso do CPF, ou por determinação legal."],
+  ["Como serão protegidos", "Os dados ficam armazenados em ambiente de acesso restrito à equipe responsável. Os relatórios individuais da avaliação são de uso interno e não incluem o CPF."],
+  ["Por quanto tempo", "Pelo período necessário ao cumprimento das finalidades acima e das obrigações legais de guarda de documentos."],
+  ["Seus direitos", "Você pode solicitar a confirmação, o acesso, a correção ou a atualização dos seus dados, nos termos do art. 18 da LGPD, junto à equipe de avaliação das contas de SDP ou ao Encarregado pelo Tratamento de Dados Pessoais da RioSaúde."]
+];
+
+function termoLgpd() {
+  const caixa = el("input", { type: "checkbox" });
+  caixa.checked = S.resp.ciencia === true;
+  caixa.addEventListener("change", () => { S.resp.ciencia = caixa.checked; salvarRascunho(); caixa.closest(".item").classList.remove("faltando"); });
+  const texto = el("div", { class: "termo" });
+  TERMO.forEach(([t, p]) => { if (t) texto.append(el("h3", { text: t })); texto.append(el("p", { text: p })); });
+  return el("div", {}, texto, el("div", { class: "item", "data-codigo": "ciencia", style: "padding:0;border:0" },
+    el("label", { class: "aceite" }, caixa, el("span", { text: "Li e estou ciente de como meus dados pessoais serão tratados nesta avaliação, conforme a LGPD." }))));
+}
+
+function cpfValido(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  for (let t = 9; t < 11; t++) {
+    let s = 0;
+    for (let i = 0; i < t; i++) s += Number(d[i]) * (t + 1 - i);
+    if (((s * 10) % 11) % 10 !== Number(d[t])) return false;
+  }
+  return true;
+}
+const mascaraCpf = v => { const d = v.replace(/\D/g, "").slice(0, 11); return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2"); };
+const mascaraTel = v => { const d = v.replace(/\D/g, "").slice(0, 11); if (d.length <= 2) return d; const meio = d.length > 10 ? 7 : 6; return "(" + d.slice(0, 2) + ") " + d.slice(2, meio) + (d.length > meio ? "-" + d.slice(meio) : ""); };
 
 function campoIdent(c) {
   const wrap = el("div", { class: "item", "data-codigo": c.codigo, style: "padding:.2rem 0;border:0" });
@@ -382,10 +431,16 @@ function campoIdent(c) {
     const inp = el("input", {
       type: c.tipo === "email" ? "email" : c.tipo === "tel" ? "tel" : "text",
       autocomplete: c.tipo === "email" ? "email" : c.tipo === "tel" ? "tel" : "off",
-      inputmode: c.tipo === "tel" ? "tel" : null, maxlength: "120"
+      inputmode: c.tipo === "tel" ? "tel" : c.tipo === "cpf" ? "numeric" : null,
+      placeholder: c.tipo === "cpf" ? "000.000.000-00" : c.tipo === "tel" ? "(21) 90000-0000" : c.tipo === "email" ? "nome@exemplo.com" : null,
+      maxlength: "120"
     });
     inp.value = S.resp[c.codigo] || "";
-    inp.addEventListener("input", () => { S.resp[c.codigo] = inp.value; salvarRascunho(); wrap.classList.remove("faltando"); });
+    inp.addEventListener("input", () => {
+      if (c.tipo === "cpf") inp.value = mascaraCpf(inp.value);
+      if (c.tipo === "tel") inp.value = mascaraTel(inp.value);
+      S.resp[c.codigo] = inp.value; salvarRascunho(); wrap.classList.remove("faltando");
+    });
     wrap.append(el("label", { class: "campo" }, el("span", { text: c.rotulo }), inp));
   }
   return wrap;
